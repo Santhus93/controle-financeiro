@@ -88,11 +88,13 @@ src/
 │   ├── invoices.css, budget.css, month.css, history.css, invest.css
 │   ├── responsive.css (media queries por breakpoint), theme-dark.css (por último)
 │
-├── types/      Transaction.ts, Invoice.ts, Finance.ts, Author.ts, Space.ts, Receivable.ts
+├── types/      Transaction.ts, Invoice.ts, Finance.ts, Author.ts, Space.ts, Receivable.ts,
+│               Export.ts
 └── utils/      currency.ts, dates.ts, invoiceReference.ts, monthPlan.ts,
                 scopePermissions.ts (+ test), authorship.ts (+ test),
                 split.ts (+ test), receivables.ts (+ test), errors.ts (+ test),
-                authErrors.ts (+ test), investmentSimulator.ts (+ test)
+                authErrors.ts (+ test), investmentSimulator.ts (+ test),
+                exportModel.ts (+ test)
 ```
 
 Gráficos (`CategoryChart`, `SpendingChart`, `HistoryView`, `CashflowHistory`) e a aba `InvestTab`
@@ -271,6 +273,35 @@ são carregados com `lazy()`.
   receita > 0. Não dispara nova consulta ao Firestore; em espaço compartilhado ou com média ≤ 0 o
   botão fica desabilitado e explica o motivo.
 
+## Exportação financeira (V6.3 — Lote 1)
+
+- `types/Export.ts` define `ExportData`, `ExportModel`, opções e as linhas tipadas de cada conjunto;
+  `utils/exportModel.ts` contém o modelo puro. Nada aqui consulta ou grava no Firestore, gera
+  arquivo ou escolhe o escopo: o Dashboard entrega os dados já isolados.
+- `ExportData` recebe `invoices`, `savedInvoices`, `bills`, `billPayments`, `incomes`, `expenses`,
+  `settlements`, `receivables`, `receivablePayments` e `members` do escopo ativo.
+- `buildExportModel(data, startMonth, endMonth, options?)` devolve `Resumo`, `Faturas`,
+  `Transacoes`, `ContasFixas`, `PagamentosContas`, `Receitas`, `GastosAvulsos`, `Divisoes`,
+  `Acertos`, `AReceber`, `Recebimentos`, `Metadados` e `warnings`. Os cabeçalhos são fixos em
+  `EXPORT_COLUMNS`, em snake_case sem acentos; valores monetários são `number` e não há formatação
+  de moeda.
+- `validateExportPeriod` e `monthsInPeriod` aceitam `AAAA-MM`, período inclusivo, no máximo 36
+  meses, sem depender de timezone. O `Resumo` gera uma linha por mês, inclusive meses zerados, e
+  usa `computeMonthSummary` (sem outra fórmula de sobra). Acertos, cobranças e recebimentos não
+  entram nos totais financeiros.
+- Competências: faturas por `referenceMonth`; transações pela fatura-mãe; gastos por `date`;
+  pagamentos de contas por `month`; receitas e contas fixas por definição (sem expansão mensal);
+  acertos pela data do `Expense` vinculado; cobranças por `dueDate`, senão `createdAt`, e sem
+  data ficam no grupo “Data não informada”; recebimentos por `paymentDate`.
+- Referências locais (`GA-001`, `CR-001`) são estáveis dentro da exportação e substituem IDs
+  internos. Não são exportados UID, IDs de documento, caminhos do Firestore, credenciais nem
+  configuração do Firebase. Autoria usa apenas `createdBy.name`/`createdBy.email`.
+- **Sem double counting:** `Expense.amount` continua sendo o total e `shares` são apenas alocação;
+  `Settlement` não é receita nem despesa; `Receivable`/`ReceivablePayment` não são receita, não
+  criam `Income` e não alteram a sobra; pagamentos e saldo anterior do cartão não são gasto.
+- Acertos sem `Expense` são omitidos com aviso em `warnings`; recebimentos sem cobrança vinculada
+  também geram aviso. O Lote 1 não fecha a V6.3 nem implementa download.
+
 ## Segurança em camadas (V6.0 — Lote 3)
 
 | Camada | Garante | Não garante |
@@ -313,9 +344,10 @@ Mudar a categoria de um lançamento muda todos do mesmo estabelecimento (`mercha
 
 ## Testes
 
-`npm test` (Vitest): 11 arquivos em `src/utils/` (incluindo `settlements.test.ts`,
+`npm test` (Vitest): 12 arquivos em `src/utils/` (incluindo `settlements.test.ts`,
 `receivables.test.ts` e `investmentSimulator.test.ts`) — caminhos e escopo salvo
 (`spaces.test.ts`), convites (`invites.test.ts`), permissões de escopo
 (`scopePermissions.test.ts`), erros (`errors.test.ts`), autenticação (`authErrors.test.ts`),
 autoria (`authorship.test.ts`), nome de exibição (`displayName.test.ts`), divisão de gastos
-(`split.test.ts`) e simulador de investimentos (`investmentSimulator.test.ts`).
+(`split.test.ts`), simulador de investimentos (`investmentSimulator.test.ts`) e modelo de
+exportação (`exportModel.test.ts`).
