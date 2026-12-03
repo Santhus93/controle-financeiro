@@ -60,7 +60,7 @@ src/
 │
 ├── components/dashboard/
 │   ├── DashboardHeader.tsx, ViewTabs.tsx
-│   ├── MonthTab.tsx, InvoiceTab.tsx, BillsTab.tsx, HistoryTab.tsx
+│   ├── MonthTab.tsx, InvoiceTab.tsx, BillsTab.tsx, HistoryTab.tsx, InvestTab.tsx
 │   └── EmailVerificationBanner.tsx
 │
 ├── components/
@@ -85,17 +85,18 @@ src/
 │
 ├── styles/
 │   ├── base.css, layout.css, feedback.css, login.css
-│   ├── invoices.css, budget.css, month.css, history.css
+│   ├── invoices.css, budget.css, month.css, history.css, invest.css
 │   ├── responsive.css (media queries por breakpoint), theme-dark.css (por último)
 │
 ├── types/      Transaction.ts, Invoice.ts, Finance.ts, Author.ts, Space.ts, Receivable.ts
 └── utils/      currency.ts, dates.ts, invoiceReference.ts, monthPlan.ts,
                 scopePermissions.ts (+ test), authorship.ts (+ test),
                 split.ts (+ test), receivables.ts (+ test), errors.ts (+ test),
-                authErrors.ts (+ test)
+                authErrors.ts (+ test), investmentSimulator.ts (+ test)
 ```
 
-Gráficos (`CategoryChart`, `SpendingChart`, `HistoryView`, `CashflowHistory`) são carregados com `lazy()`.
+Gráficos (`CategoryChart`, `SpendingChart`, `HistoryView`, `CashflowHistory`) e a aba `InvestTab`
+são carregados com `lazy()`.
 
 ## Autenticação
 
@@ -241,6 +242,35 @@ Gráficos (`CategoryChart`, `SpendingChart`, `HistoryView`, `CashflowHistory`) s
   recebimento, uma cobrança por `invoiceId + transactionId`, exclusão só sem recebimentos) seguem
   no serviço; ver `docs/firestore.md`.
 
+## Simulador de investimentos (V6.2)
+
+- Aba **Investir** (`components/dashboard/InvestTab.tsx`, carregada com `lazy()` a partir do
+  `Dashboard`). Não lê nem grava no Firestore e não altera faturas, contas, receitas, gastos,
+  orçamento ou sobra. A única persistência são os parâmetros no `localStorage`, na chave
+  `controle-financeiro:simulator:{uid}` (JSON inválido volta ao padrão).
+- Motor puro em `utils/investmentSimulator.ts`. `monthlyRate` e `dividendYield` são **percentuais
+  ao mês** (0,8 = 0,8%). Em cada mês:
+  `dividendos = saldo inicial × dividendYield / 100`;
+  `valorização = saldo inicial × (monthlyRate − dividendYield) / 100`;
+  com reinvestimento o dividendo entra no patrimônio; sem reinvestimento vira caixa;
+  o aporte mensal entra no fim do mês. O inicial conta como investido no mês 0.
+- Ganhos = patrimônio final + dividendos em caixa − total investido. Com reinvestimento os
+  dividendos não são contados duas vezes (caixa fica zero).
+- `sanitizeParams` limita anos a 1–40, valores monetários a 0–1e12, rentabilidade a −100%–100% e
+  dividend yield a 0%–100%; NaN/Infinity viram padrão e o patrimônio nunca fica negativo.
+- Dividend yield acima da rentabilidade gera valorização negativa: a interface avisa, mas **não**
+  corrige as taxas informadas.
+- Meta de renda passiva: `requiredCapital = renda / (yield / 100)` (null com yield ≤ 0);
+  `monthsToGoal` devolve o primeiro mês em que a renda mensal atinge a meta; `requiredMonthly` usa
+  busca binária e devolve null quando a meta é inválida ou inalcançável no prazo.
+- Gráfico em Recharts com visão anual (último mês de cada ano) ou mensal; tabela de evolução e
+  três cenários editáveis (Conservador/Moderado/Otimista) que compartilham inicial, aporte, prazo e
+  reinvestimento.
+- **“Usar minha sobra média”** só funciona no escopo Pessoal com dados carregados. Reutiliza
+  `monthsWithData` + `computeMonthSummary`, exclui meses futuros e considera apenas meses com
+  receita > 0. Não dispara nova consulta ao Firestore; em espaço compartilhado ou com média ≤ 0 o
+  botão fica desabilitado e explica o motivo.
+
 ## Segurança em camadas (V6.0 — Lote 3)
 
 | Camada | Garante | Não garante |
@@ -283,9 +313,9 @@ Mudar a categoria de um lançamento muda todos do mesmo estabelecimento (`mercha
 
 ## Testes
 
-`npm test` (Vitest): 10 arquivos em `src/utils/` (incluindo `settlements.test.ts` e
-`receivables.test.ts`) — caminhos e escopo salvo
+`npm test` (Vitest): 11 arquivos em `src/utils/` (incluindo `settlements.test.ts`,
+`receivables.test.ts` e `investmentSimulator.test.ts`) — caminhos e escopo salvo
 (`spaces.test.ts`), convites (`invites.test.ts`), permissões de escopo
 (`scopePermissions.test.ts`), erros (`errors.test.ts`), autenticação (`authErrors.test.ts`),
-autoria (`authorship.test.ts`), nome de exibição (`displayName.test.ts`) e divisão de gastos
-(`split.test.ts`).
+autoria (`authorship.test.ts`), nome de exibição (`displayName.test.ts`), divisão de gastos
+(`split.test.ts`) e simulador de investimentos (`investmentSimulator.test.ts`).

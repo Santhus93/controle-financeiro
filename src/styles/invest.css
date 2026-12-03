@@ -1,0 +1,484 @@
+/* V6.2 - Investir: simulador de patrimonio e renda passiva */
+
+.view-tabs.five {
+  display: flex;
+  width: 100%;
+}
+
+.view-tabs.five button {
+  flex: 1;
+  justify-content: center;
+}
+
+.invest-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.invest-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.invest-subtitle {
+  margin: 4px 0 0;
+  max-width: 660px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.invest-reset {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.invest-reset:hover {
+  border-color: var(--brand-200);
+  background: var(--brand-surface);
+  color: var(--brand-700);
+}
+
+.invest-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 370px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.invest-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.invest-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.invest-field.wide {
+  grid-column: 1 / -1;
+}
+
+.invest-field > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.invest-field input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.invest-field input[type='text']:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(95,184,138,.18);
+}
+
+.invest-field small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.invest-slider {
+  width: 100%;
+  margin: 4px 0 2px;
+  accent-color: var(--brand-primary);
+}
+
+.invest-check {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.invest-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-primary);
+}
+
+.invest-leftover {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.invest-leftover-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--brand-200);
+  border-radius: 10px;
+  background: var(--brand-surface);
+  color: var(--brand-900);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.invest-leftover-button:hover:not(:disabled) {
+  border-color: var(--brand-500);
+}
+
+.invest-leftover-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.invest-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.invest-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(234,88,12,.1);
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.invest-warning svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.invest-results {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.invest-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.invest-cards .stat-card {
+  min-width: 0;
+}
+
+.invest-cards .stat-card strong {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.invest-cards .stat-card small {
+  display: block;
+  line-height: 1.4;
+}
+
+.invest-chart-panel {
+  min-width: 0;
+}
+
+.invest-chart-panel .panel-heading {
+  align-items: center;
+}
+
+.invest-toggle {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+}
+
+.invest-toggle button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.invest-toggle button.active {
+  background: var(--brand-primary);
+  color: var(--brand-text-on-primary);
+}
+
+.invest-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.invest-tab .table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.invest-table {
+  min-width: 680px;
+}
+
+.invest-table th,
+.invest-table td {
+  white-space: nowrap;
+}
+
+.invest-goal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.invest-goal-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.invest-goal-chip {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--brand-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.invest-goal-chip:hover {
+  border-color: var(--brand-200);
+  background: var(--brand-surface);
+}
+
+.invest-goal-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.invest-goal-item {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--brand-surface);
+}
+
+.invest-goal-item > span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.invest-goal-item > strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink);
+  font: 800 16px Manrope, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.invest-goal-item.good > strong {
+  color: var(--green);
+}
+
+.invest-goal-item.bad > strong {
+  color: var(--red);
+}
+
+.invest-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.invest-badge.hit {
+  background: rgba(20,128,74,.12);
+  color: var(--green);
+}
+
+.invest-badge.miss {
+  background: rgba(180,35,24,.12);
+  color: var(--red);
+}
+
+.invest-badge.neutral {
+  background: rgba(102,117,109,.12);
+  color: var(--muted);
+}
+
+.invest-scenario-input {
+  width: 88px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.invest-scenario-input:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(95,184,138,.18);
+}
+
+.invest-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--brand-surface);
+  color: var(--brand-900);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.invest-disclaimer svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Tema escuro */
+html[data-theme="dark"] .invest-reset:hover {
+  color: var(--brand-500);
+}
+
+html[data-theme="dark"] .invest-leftover-button {
+  border-color: var(--brand-700);
+  color: var(--brand-200);
+}
+
+html[data-theme="dark"] .invest-goal-chip {
+  color: var(--brand-200);
+}
+
+html[data-theme="dark"] .invest-warning {
+  background: rgba(234,88,12,.16);
+  color: #fdba74;
+}
+
+html[data-theme="dark"] .invest-disclaimer {
+  color: var(--brand-200);
+}
+
+/* Tablets e celulares */
+@media (max-width: 1000px) {
+  .invest-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invest-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .invest-goal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .view-tabs.five button {
+    padding: 7px 2px;
+    font-size: 11px;
+    gap: 3px;
+    flex-direction: column;
+    border-radius: 12px;
+  }
+
+  .invest-intro {
+    flex-direction: column;
+  }
+
+  .invest-reset {
+    width: 100%;
+  }
+
+  .invest-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .invest-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invest-goal-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invest-goal-quick {
+    gap: 6px;
+  }
+
+  .invest-goal-chip {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .invest-chart-panel .panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

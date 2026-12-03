@@ -1,6 +1,6 @@
-import { BarChart3, CalendarDays, CreditCard, Receipt } from 'lucide-react'
+import { BarChart3, CalendarDays, CreditCard, Receipt, TrendingUp } from 'lucide-react'
 
-export type View = 'month' | 'invoice' | 'bills' | 'history'
+export type View = 'month' | 'invoice' | 'bills' | 'history' | 'invest'
 
 interface ViewTabsProps {
   view: View
@@ -9,7 +9,7 @@ interface ViewTabsProps {
 
 export function ViewTabs({ view, onChange }: ViewTabsProps) {
   return (
-    <nav className="view-tabs four" aria-label="Navegação principal">
+    <nav className="view-tabs five" aria-label="Navegação principal">
       <button type="button" className={view === 'month' ? 'active' : ''} onClick={() => onChange('month')}>
         <CalendarDays size={18} /> <span>Meu mês</span>
       </button>
@@ -21,6 +21,9 @@ export function ViewTabs({ view, onChange }: ViewTabsProps) {
       </button>
       <button type="button" className={view === 'history' ? 'active' : ''} onClick={() => onChange('history')}>
         <BarChart3 size={18} /> <span>Histórico</span>
+      </button>
+      <button type="button" className={view === 'invest' ? 'active' : ''} onClick={() => onChange('invest')}>
+        <TrendingUp size={18} /> <span>Investir</span>
       </button>
     </nav>
   )

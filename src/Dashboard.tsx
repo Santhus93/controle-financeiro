@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { BillsTab } from './components/dashboard/BillsTab'
 import { DashboardHeader } from './components/dashboard/DashboardHeader'
@@ -37,6 +37,10 @@ import { computeForecast, currentMonth } from './utils/monthPlan'
 import { getErrorMessage } from './utils/errors'
 import { getScopePermissions } from './utils/scopePermissions'
 import packageJson from '../package.json'
+
+const InvestTab = lazy(() =>
+  import('./components/dashboard/InvestTab').then((module) => ({ default: module.InvestTab })),
+)
 
 /**
  * Lê o escopo ativo salvo no localStorage por uid.
@@ -291,6 +295,10 @@ export default function Dashboard() {
     [invoices, bills, payments, incomes, expenses],
   )
 
+  const personalDataStatus: 'ready' | 'shared' | 'loading' =
+    activeScope.kind !== 'personal' ? 'shared' : cloudLoading ? 'loading' : 'ready'
+  const personalData = personalDataStatus === 'ready' ? financeData : null
+
   const forecast = useMemo(
     () => (allInvoices ? computeForecast(addMonths(month, 1), financeData, allInvoices) : null),
     [allInvoices, financeData, month],
@@ -539,6 +547,24 @@ export default function Dashboard() {
         {/* ---------- Histórico ---------- */}
         {!cloudLoading && view === 'history' && (
           <HistoryTab data={financeData} allInvoices={allInvoices} onNavigate={setView} />
+        )}
+
+        {/* ---------- Investir ---------- */}
+        {!cloudLoading && view === 'invest' && (
+          <Suspense
+            fallback={
+              <>
+                <SkeletonCards count={4} />
+                <SkeletonPanel lines={4} />
+              </>
+            }
+          >
+            <InvestTab
+              uid={user.uid}
+              personalData={personalData}
+              personalDataStatus={personalDataStatus}
+            />
+          </Suspense>
         )}
 
         {/* ---------- Cartão ---------- */}
