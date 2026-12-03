@@ -18,6 +18,8 @@ export interface ExportData {
   members: SpaceMember[]
 }
 
+export type ExportFormat = 'xlsx' | 'zip-csv'
+
 export interface ExportOptions {
   /** ISO 8601. O modelo não lê o relógio para continuar determinístico. */
   generatedAt?: string

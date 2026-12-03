@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LogOut, Moon, Sun, UserRound } from 'lucide-react'
+import { Download, LogOut, Moon, Sun, UserRound } from 'lucide-react'
 import type { Theme } from '../../contexts/uiTheme'
 import type { InvoiceSummary } from '../../types/Invoice'
 import type { ActiveScope, Space } from '../../types/Space'
@@ -31,6 +31,7 @@ interface DashboardHeaderProps {
   onSpaceRenamed: (space: Space) => void
   canManageMembers: boolean
   toast: (message: string, type?: 'success' | 'error' | 'info') => void
+  onOpenExport: () => void
 }
 
 export function DashboardHeader({
@@ -56,6 +57,7 @@ export function DashboardHeader({
   onSpaceRenamed,
   canManageMembers,
   toast,
+  onOpenExport,
 }: DashboardHeaderProps) {
   const [profileOpen, setProfileOpen] = useState(false)
 
@@ -85,6 +87,14 @@ export function DashboardHeader({
                 canManageMembers={canManageMembers}
                 toast={toast}
               />
+              <button
+                type="button"
+                onClick={onOpenExport}
+                aria-label="Exportar dados"
+                title="Exportar dados"
+              >
+                <Download size={15} /> <span>Exportar</span>
+              </button>
               <button
                 type="button"
                 className="theme-toggle"

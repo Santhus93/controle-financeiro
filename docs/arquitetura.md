@@ -56,11 +56,13 @@ src/
 │   ├── useInvoiceHistory.ts      allInvoices (invalidação e carga sob demanda)
 │   ├── useRules.ts               regras de categoria
 │   ├── useInvoices.ts            faturas, importação, seleção, exclusão
+│   ├── useExport.ts              preparação da exportação: período, carga, progresso e cancelamento
 │   └── useCategorization.ts      categoria por estabelecimento, reaplicar regras
 │
 ├── components/dashboard/
 │   ├── DashboardHeader.tsx, ViewTabs.tsx
 │   ├── MonthTab.tsx, InvoiceTab.tsx, BillsTab.tsx, HistoryTab.tsx, InvestTab.tsx
+│   ├── ExportDialog.tsx          diálogo de exportação (sem download no Lote 2)
 │   └── EmailVerificationBanner.tsx
 │
 ├── components/
@@ -94,7 +96,7 @@ src/
                 scopePermissions.ts (+ test), authorship.ts (+ test),
                 split.ts (+ test), receivables.ts (+ test), errors.ts (+ test),
                 authErrors.ts (+ test), investmentSimulator.ts (+ test),
-                exportModel.ts (+ test)
+                exportModel.ts (+ test), exportLoader.ts (+ test)
 ```
 
 Gráficos (`CategoryChart`, `SpendingChart`, `HistoryView`, `CashflowHistory`) e a aba `InvestTab`
@@ -273,7 +275,7 @@ são carregados com `lazy()`.
   receita > 0. Não dispara nova consulta ao Firestore; em espaço compartilhado ou com média ≤ 0 o
   botão fica desabilitado e explica o motivo.
 
-## Exportação financeira (V6.3 — Lote 1)
+## Exportação financeira (V6.3 — Lotes 1 e 2)
 
 - `types/Export.ts` define `ExportData`, `ExportModel`, opções e as linhas tipadas de cada conjunto;
   `utils/exportModel.ts` contém o modelo puro. Nada aqui consulta ou grava no Firestore, gera
@@ -301,6 +303,25 @@ são carregados com `lazy()`.
   criam `Income` e não alteram a sobra; pagamentos e saldo anterior do cartão não são gasto.
 - Acertos sem `Expense` são omitidos com aviso em `warnings`; recebimentos sem cobrança vinculada
   também geram aviso. O Lote 1 não fecha a V6.3 nem implementa download.
+- **Lote 2 (interface e carga):** `hooks/useExport.ts` orquestra a preparação e
+  `components/dashboard/ExportDialog.tsx` concentra a interface. O botão “Exportar” fica no
+  `DashboardHeader` e aparece para todos os papéis, inclusive Leitor; não depende de `canEdit`.
+- O diálogo abre com o mês atual e os 11 anteriores, calculados com datas locais, e permite período
+  inclusivo de até 36 meses, formato `Excel (.xlsx)` ou `CSV (.zip)` e a lista dos 11 grupos. Depois
+  de preparar, mostra contagem por grupo, total de linhas, período, formato e avisos do modelo.
+- `utils/exportLoader.ts` filtra faturas por `referenceMonth`, carrega as faturas selecionadas com
+  `loadInvoice` em no máximo **3 concorrências** e reporta progresso apenas por operações
+  concluídas. Cancelamento usa `AbortSignal` + geração; respostas tardias são ignoradas e erro de
+  qualquer fatura impede modelo parcial.
+- A exportação **não reutiliza `allInvoices`**: recarrega sob demanda as faturas do período e não
+  altera lista, seleção, filtros, aba ou estado de `useInvoices`. Apenas `buildExportModel` monta os
+  dados; não há recálculo financeiro paralelo.
+- O escopo é capturado no início da preparação. `Dashboard` usa `key={root}` no diálogo e o hook
+  mantém token de geração; trocar de escopo cancela a carga e limpa progresso/modelo/erro.
+  O progresso de carga é limitado a 99% até `buildExportModel` concluir.
+- O Lote 2 **não gera nem baixa arquivo**. O download fica para o Lote 3; a interface apenas informa
+  essa pendência. Estilos do botão, diálogo, progresso e resumo ficam em `styles/layout.css` e
+  `styles/responsive.css`.
 
 ## Segurança em camadas (V6.0 — Lote 3)
 
@@ -344,10 +365,10 @@ Mudar a categoria de um lançamento muda todos do mesmo estabelecimento (`mercha
 
 ## Testes
 
-`npm test` (Vitest): 12 arquivos em `src/utils/` (incluindo `settlements.test.ts`,
+`npm test` (Vitest): 13 arquivos em `src/utils/` (incluindo `settlements.test.ts`,
 `receivables.test.ts` e `investmentSimulator.test.ts`) — caminhos e escopo salvo
 (`spaces.test.ts`), convites (`invites.test.ts`), permissões de escopo
 (`scopePermissions.test.ts`), erros (`errors.test.ts`), autenticação (`authErrors.test.ts`),
 autoria (`authorship.test.ts`), nome de exibição (`displayName.test.ts`), divisão de gastos
-(`split.test.ts`), simulador de investimentos (`investmentSimulator.test.ts`) e modelo de
-exportação (`exportModel.test.ts`).
+(`split.test.ts`), simulador de investimentos (`investmentSimulator.test.ts`), modelo de
+exportação (`exportModel.test.ts`) e carga/cancelamento da exportação (`exportLoader.test.ts`).

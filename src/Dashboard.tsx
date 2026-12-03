@@ -3,6 +3,7 @@ import { LoaderCircle } from 'lucide-react'
 import { BillsTab } from './components/dashboard/BillsTab'
 import { DashboardHeader } from './components/dashboard/DashboardHeader'
 import { EmailVerificationBanner } from './components/dashboard/EmailVerificationBanner'
+import { ExportDialog } from './components/dashboard/ExportDialog'
 import { HistoryTab } from './components/dashboard/HistoryTab'
 import { InvoiceTab } from './components/dashboard/InvoiceTab'
 import { MonthTab } from './components/dashboard/MonthTab'
@@ -89,6 +90,7 @@ export default function Dashboard() {
   const [view, setView] = useState<View>('month')
   const [month, setMonth] = useState(currentMonth())
   const [focusedReceivableId, setFocusedReceivableId] = useState<string | null>(null)
+  const [exportOpen, setExportOpen] = useState(false)
 
   // ----- Espaços -----
   const [spaces, setSpaces] = useState<Space[]>([])
@@ -450,13 +452,34 @@ export default function Dashboard() {
         spaces={spaces}
         activeScope={activeScope}
         onScopeChange={(scope) => {
+          setExportOpen(false)
           setActiveScope(scope)
         }}
         onSpacesChange={setSpaces}
         onSpaceRenamed={handleSpaceRenamed}
         canManageMembers={permissions.canManageMembers}
         toast={toast}
+        onOpenExport={() => setExportOpen(true)}
       />
+
+      {exportOpen && root && (
+        <ExportDialog
+          key={root}
+          root={root}
+          scopeType={activeScope.kind}
+          scopeName={activeScope.kind === 'space' ? activeScope.space.name : 'Pessoal'}
+          invoices={invoices}
+          bills={bills}
+          payments={payments}
+          incomes={incomes}
+          expenses={expenses}
+          settlements={settlements}
+          receivables={receivables}
+          receivablePayments={receivablePayments}
+          members={spaceMembers}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
 
       <main className="container-app">
         <ViewTabs
