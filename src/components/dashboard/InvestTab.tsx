@@ -371,7 +371,7 @@ export function InvestTab({ uid, personalData, personalDataStatus }: InvestTabPr
                 value={form.monthlyRate}
                 onChange={(event) => updateField('monthlyRate', event.target.value)}
               />
-              <small>Retorno total estimado por mês.</small>
+              <small>Retorno total mensal, incluindo valorização e dividendos.</small>
             </label>
 
             <label className="invest-field">
@@ -440,7 +440,7 @@ export function InvestTab({ uid, personalData, personalDataStatus }: InvestTabPr
 
             <article className="stat-card orange">
               <div className="stat-top">
-                <span>Ganhos estimados</span>
+                <span>Ganhos totais</span>
                 <Coins size={18} />
               </div>
               <strong>{formatCurrency(stats.totalGain)}</strong>
