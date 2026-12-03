@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ConfirmOptions, ToastType } from '../contexts/UiContext'
+import type { ConfirmOptions, ToastType } from '../contexts/uiContextValue'
 import { detectCategory, type CategoryRuleMap } from '../services/categoryEngine'
 import { describeLedgerCheck, importStatement } from '../services/importService'
 import {

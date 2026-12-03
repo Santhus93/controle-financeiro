@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import { useAuth } from '../contexts/AuthContext'
-import { useUi } from '../contexts/UiContext'
+import { useAuth } from '../contexts/useAuth'
+import { useUi } from '../contexts/useUi'
 import { EMPTY_BUDGET, saveBudget as persistBudget, type Budget } from '../services/budgetService'
 import { getErrorMessage } from '../utils/errors'
 

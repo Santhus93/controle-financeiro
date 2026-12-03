@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type { ToastType } from '../contexts/UiContext'
+import type { ToastType } from '../contexts/uiContextValue'
 import { merchantKey, type CategoryRuleMap } from '../services/categoryEngine'
 import { sortRules, type CategoryRule } from '../services/categoryRulesService'
 import { updateTransactionsCategory } from '../services/firestoreService'

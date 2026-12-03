@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Copy, LogOut, Share2, Trash2, UserPlus, X } from 'lucide-react'
-import { useUi } from '../../contexts/UiContext'
+import { useUi } from '../../contexts/useUi'
 import { createInvite, deleteInvite, listSpaceInvites } from '../../services/invitesService'
 import { changeMemberRole, getSpace, leaveSpace, removeMember } from '../../services/spacesService'
 import type { Invite, InviteRole, Space } from '../../types/Space'

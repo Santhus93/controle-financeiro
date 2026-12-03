@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MailWarning } from 'lucide-react'
-import type { ToastType } from '../../contexts/UiContext'
+import type { ToastType } from '../../contexts/uiContextValue'
 import { resendVerification } from '../../services/authService'
 import { getErrorMessage } from '../../utils/errors'
 

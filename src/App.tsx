@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Login } from './components/Login'
-import { useAuth } from './contexts/AuthContext'
+import { useAuth } from './contexts/useAuth'
 import './App.css'
 
 // O painel (Firestore, gráficos e componentes) só é baixado depois do login.

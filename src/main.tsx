@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 import { AuthProvider } from './contexts/AuthContext'
-import { applyTheme, getInitialTheme, UiProvider } from './contexts/UiContext'
+import { UiProvider } from './contexts/UiContext'
+import { applyTheme, getInitialTheme } from './contexts/uiTheme'
 
 // Aplica o tema antes da primeira pintura, para não piscar em claro no modo escuro.
 applyTheme(getInitialTheme())

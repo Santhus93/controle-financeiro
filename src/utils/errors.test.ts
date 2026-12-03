@@ -13,8 +13,9 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(new RangeError('Fora do intervalo.'))).toBe('Fora do intervalo.')
   })
 
-  it('devolve a mensagem vazia quando o Error não tem mensagem', () => {
-    expect(getErrorMessage(new Error(''))).toBe('')
+  it('devolve a mensagem padrão quando o Error não tem mensagem', () => {
+    expect(getErrorMessage(new Error(''))).toBe(FALLBACK)
+    expect(getErrorMessage(new Error('   '))).toBe(FALLBACK)
   })
 
   it('devolve a mensagem padrão para string', () => {

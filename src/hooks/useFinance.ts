@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ConfirmOptions, ToastType } from '../contexts/UiContext'
+import type { ConfirmOptions, ToastType } from '../contexts/uiContextValue'
 import {
   deleteBill,
   deleteExpense,

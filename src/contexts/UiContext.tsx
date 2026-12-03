@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -9,6 +7,14 @@ import {
   type ReactNode,
 } from 'react'
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
+import { applyTheme, getInitialTheme, THEME_KEY, type Theme } from './uiTheme'
+import {
+  UiContext,
+  type ConfirmOptions,
+  type Toast,
+  type ToastType,
+  type UiContextValue,
+} from './uiContextValue'
 
 /**
  * Interface do app:
@@ -16,50 +22,6 @@ import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
  * - confirm(): janela de confirmação própria (substitui o window.confirm do navegador);
  * - tema claro/escuro, salvo no navegador.
  */
-
-export type ToastType = 'success' | 'error' | 'info'
-export type Theme = 'light' | 'dark'
-
-export interface ConfirmOptions {
-  title: string
-  message?: string
-  confirmLabel?: string
-  cancelLabel?: string
-  danger?: boolean
-}
-
-interface Toast {
-  id: number
-  message: string
-  type: ToastType
-}
-
-interface UiContextValue {
-  toast: (message: string, type?: ToastType) => void
-  confirm: (options: ConfirmOptions) => Promise<boolean>
-  theme: Theme
-  toggleTheme: () => void
-}
-
-const THEME_KEY = 'controle-financeiro:theme'
-const THEME_COLORS: Record<Theme, string> = { light: '#4c1d75', dark: '#0f0b17' }
-
-export function getInitialTheme(): Theme {
-  try {
-    const saved = localStorage.getItem(THEME_KEY)
-    if (saved === 'light' || saved === 'dark') return saved
-  } catch {
-    // localStorage indisponível: segue o sistema
-  }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-export function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme])
-}
-
-const UiContext = createContext<UiContextValue | undefined>(undefined)
 
 const TOAST_ICONS = { success: CheckCircle2, error: XCircle, info: Info }
 
@@ -176,10 +138,4 @@ export function UiProvider({ children }: { children: ReactNode }) {
       )}
     </UiContext.Provider>
   )
-}
-
-export function useUi(): UiContextValue {
-  const context = useContext(UiContext)
-  if (!context) throw new Error('useUi deve ser utilizado dentro de UiProvider.')
-  return context
 }

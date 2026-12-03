@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Eye, EyeOff, LockKeyhole, ShieldCheck, WalletCards } from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth } from '../contexts/useAuth'
 import { resetPassword, signInWithGoogle, signUp } from '../services/authService'
 import { getAuthErrorMessage } from '../utils/authErrors'
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LogOut, Moon, Sun, UserRound } from 'lucide-react'
-import type { Theme } from '../../contexts/UiContext'
+import type { Theme } from '../../contexts/uiTheme'
 import type { InvoiceSummary } from '../../types/Invoice'
 import type { ActiveScope, Space } from '../../types/Space'
 import { formatMonthLabel } from '../../utils/invoiceReference'

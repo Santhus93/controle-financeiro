@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Check, ChevronDown, Mail, Pencil, Plus, Users } from 'lucide-react'
-import { useAuth } from '../../contexts/AuthContext'
+import { useAuth } from '../../contexts/useAuth'
 import { acceptInvite, deleteInvite, listMyInvites } from '../../services/invitesService'
 import { createSpace } from '../../services/spacesService'
 import type { ActiveScope, Invite, Space } from '../../types/Space'
